@@ -1,24 +1,33 @@
 import socket
 
-HOST = "192.168.1.107"
-PORT = 5432
+HOST = "172.100.95.211"  # Dirección IP del servidor
+PORT = 5050
 BUFFERSIZE = 1024
-MYSOCKET = socket.socket()
 
-def main():
-    print("Introduce la direccion IP del servidor")
-    HOST = input()
-    print("Introduce el puerto del servidor")
-    PORT = int(input())
-    MYSOCKET.connect((HOST, PORT))
+try:
+    mi_socket = socket.socket()
+    mi_socket.connect((HOST, PORT))
+
+    # Recibir dificultad del servidor
+    dificultad = mi_socket.recv(BUFFERSIZE).decode('UTF-8')
+    print(dificultad)
 
     while True:
-        RESPONSE = MYSOCKET.recv(BUFFERSIZE).decode('UTF-8')
-        print (RESPONSE)
-        inputStr = input()
-        MYSOCKET.send(str.encode(inputStr))
+        mensaje = mi_socket.recv(BUFFERSIZE).decode('UTF-8')
+        print(mensaje)
 
-    MYSOCKET,close()
+        if mensaje in ["GANASTE", "PERDISTE", "EMPATE"]:
+            break
 
-if __name__ == '__main__':
-    main()
+        if mensaje == "TU TURNO":
+            coordenada = input("Ingresa tu tiro (x,y): ")
+            mi_socket.send(str.encode(coordenada))
+        else:
+            print("Mensaje recibido:", mensaje)
+
+except ConnectionResetError:
+    print("Error: La conexión con el servidor se ha perdido.")
+except Exception as e:
+    print(f"Error: {e}")
+finally:
+    mi_socket.close()
